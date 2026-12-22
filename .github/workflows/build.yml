@@ -73,6 +73,8 @@ jobs:
         with:
           path: ~/AppData/Local/.xmake/packages
           key: pier-lse-win2022-llvm21-${{ hashFiles('bridge/xmake.lua') }}
+      - name: Prepare the pinned LegacyRemoteCall server SDK
+        run: ./scripts/prepare-lrc.ps1
       - name: Build the server DLL and run ABI tests
         run: |
           clang-cl --version

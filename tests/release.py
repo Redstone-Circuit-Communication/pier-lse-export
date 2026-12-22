@@ -51,6 +51,7 @@ require(variant['deps'] == {
 }, 'lip dependencies')
 for package, value in [('levilamina', ll), ('legacyremotecall', deps['LegacyRemoteCall'])]:
     require(f'add_requires("{package} {value}"' in read('xmake.lua'), package)
+require(f"$version = '{deps['LegacyRemoteCall']}'" in read('scripts/prepare-lrc.ps1'), 'LegacyRemoteCall SDK')
 notes = read('CHANGELOG.md').split('## [', 1)[1].split('## [', 1)[0]
 require(notes.startswith(version + ']'), 'latest changelog section')
 for value in [mod['extraInfo']['bds'], ll, *deps.values()]:

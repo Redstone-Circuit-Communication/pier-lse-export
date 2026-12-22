@@ -132,13 +132,14 @@ let result = levilamina::service::call(
 
 ## 构建与验证
 
-同级需要 `../pier/packages/pier-abi/include/sdk/abi.h`。安装 Visual Studio 2022 C++ 工具、Windows SDK、clang-cl 和 xmake。在普通 PowerShell 中运行：
+同级需要 `../pier/packages/pier-abi/include/sdk/abi.h`。安装 Visual Studio 2022 C++ 工具、Windows SDK、clang-cl 和 xmake。在 PowerShell 7 中运行：
 
 ```powershell
+.\scripts\prepare-lrc.ps1
 .\build.bat test
 ```
 
-可用 `LLVM_BIN` 指定 LLVM 的 `bin`。脚本优先复用同级 Pier 的 LeviMC xmake 仓库缓存，亦可设置 `LEVIMC_REPO`。默认从 xmake 获取 [LegacyRemoteCall 0.23.0](https://github.com/LiteLDev/LegacyRemoteCall/tree/bfd22deab4c1e727bae46dda371eeb391e590541)；离线可通过 `LRC_SDK` 或 `build/LegacyRemoteCall/` 提供配套 `RemoteCallAPI.h` 和 `LegacyRemoteCall.lib`。`test` 运行模拟的 Pier/RemoteCall 测试，不启动服务器。只构建可省略 `test`。
+可用 `LLVM_BIN` 指定 LLVM 的 `bin`。脚本优先复用同级 Pier 的 LeviMC xmake 仓库缓存，亦可设置 `LEVIMC_REPO`。CI 和上述命令使用官方服务端 DLL 生成导入库，并校验压缩包和头文件的 SHA-256，避免嵌套构建 LL 时争用依赖锁。没有准备 SDK 时，xmake 会尝试从源码构建 [LegacyRemoteCall 0.23.0](https://github.com/LiteLDev/LegacyRemoteCall/tree/bfd22deab4c1e727bae46dda371eeb391e590541)；离线可通过 `LRC_SDK` 或 `build/LegacyRemoteCall/` 提供配套 `RemoteCallAPI.h` 和 `LegacyRemoteCall.lib`。`test` 运行模拟的 Pier/RemoteCall 测试，不启动服务器。只构建可省略 `test`。
 
 ### 联调示例（可选）
 
