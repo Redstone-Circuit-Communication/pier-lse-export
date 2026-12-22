@@ -1,0 +1,70 @@
+site_name: Pier LSE Export
+site_description: Connect LegacyScriptEngine scripts to Pier events, topics and services.
+site_url: !ENV [DOCS_SITE_URL, 'https://redstone-circuit-communication.github.io/pier-lse-export/']
+repo_url: https://github.com/Redstone-Circuit-Communication/pier-lse-export
+repo_name: Redstone-Circuit-Communication/pier-lse-export
+edit_uri: edit/main/docs/en/
+docs_dir: en
+site_dir: ../site
+
+theme:
+  name: material
+  custom_dir: overrides
+  language: en
+  font: false
+  icon:
+    logo: material/anchor
+    repo: fontawesome/brands/github
+  palette:
+    - media: '(prefers-color-scheme: light)'
+      scheme: default
+      primary: white
+      accent: custom
+      toggle: {icon: material/brightness-7, name: Dark}
+    - media: '(prefers-color-scheme: dark)'
+      scheme: slate
+      primary: black
+      accent: custom
+      toggle: {icon: material/brightness-4, name: Light}
+  features:
+    - navigation.tabs
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+
+plugins:
+  - search: {lang: en}
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.highlight: {anchor_linenums: true}
+  - pymdownx.superfences
+  - pymdownx.inlinehilite
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+extra_css: [assets/bridge.css]
+extra:
+  alternate:
+    - name: English
+      link: !ENV [DOCS_LINK_EN, '/pier-lse-export/']
+      lang: en
+    - name: 简体中文
+      link: !ENV [DOCS_LINK_ZH, '/pier-lse-export/zh/']
+      lang: zh
+validation:
+  anchors: warn
+nav:
+  - Overview: index.md
+  - Installation: install.md
+  - LSE developers: lse.md
+  - Pier developers: pier.md
+  - API reference: api.md
+  - Event catalog: events.md

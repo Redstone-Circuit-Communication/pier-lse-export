@@ -1,0 +1,9 @@
+{
+  "name": "PierLseDemo",
+  "type": "lse-quickjs",
+  "entry": "main.js",
+  "platform": "server",
+  "author": "Redstone-Circuit-Communication",
+  "version": "26.60.1",
+  "dependencies": [{"name": "legacy-script-engine-quickjs"}, {"name": "pier-lse-export", "version": "26.60.1"}]
+}

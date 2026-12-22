@@ -1,0 +1,17 @@
+{
+    "compilerOptions": {
+        "target": "ES2021",
+        "lib": ["ES2021"],
+        "types": [],
+        "allowJs": true,
+        "checkJs": true,
+        "strict": true,
+        "noEmit": true
+    },
+    "files": [
+        "build/lse-api/platforms/javascript/src/index.d.ts",
+        "types/pier-lse-export.d.ts",
+        "examples/PierLseDemo/main.js",
+        "tests/api.ts"
+    ]
+}

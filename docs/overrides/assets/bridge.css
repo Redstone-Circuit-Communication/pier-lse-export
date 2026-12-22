@@ -1,0 +1,34 @@
+:root {
+  --md-accent-fg-color: #e95d18;
+  --md-accent-fg-color--transparent: #f973161a;
+  --md-typeset-a-color: #bc470c;
+  --md-text-font: system-ui, "Microsoft YaHei", sans-serif;
+  --md-code-font: "Cascadia Code", Consolas, monospace;
+}
+[data-md-color-scheme="slate"] {
+  --md-default-bg-color: #101114;
+  --md-code-bg-color: #1a1b20;
+  --md-typeset-a-color: #fdab71;
+}
+.bridge {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: center;
+  padding: 2.4rem 0 2.6rem;
+}
+.bridge > div { min-width: 0; }
+.bridge h1 { margin: .45rem 0 1rem; font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.22; font-weight: 750; color: var(--md-default-fg-color); }
+.bridge h1 span, .md-header__button.md-logo { color: var(--md-accent-fg-color); }
+.bridge .kicker { font-size: .64rem; font-weight: bold; letter-spacing: .14em; color: var(--md-typeset-a-color); }
+.bridge .highlight { border-radius: .6rem; overflow: hidden; box-shadow: 0 .6rem 2rem #160e0814; }
+.bridge .highlight pre { margin: 0; }
+.bridge .highlight code { padding: 1rem; }
+.md-typeset .md-button { border-radius: .4rem; padding: .53em 1.1em; margin: .25em .45em 0 0; }
+.md-typeset .md-button--primary { color: white; background: #c4490c; border-color: #c4490c; }
+.md-typeset .grid.cards > ul > li { border-radius: .55rem; padding: 1.1rem; }
+.md-typeset table:not([class]) { font-size: .72rem; }
+.md-typeset table:not([class]) td:first-child code { white-space: nowrap; }
+@media (max-width: 54rem) {
+  .bridge { grid-template-columns: 1fr; gap: .5rem; padding: .5rem 0 1rem; }
+}

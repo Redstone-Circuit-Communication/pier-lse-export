@@ -1,0 +1,19 @@
+{
+    "name": "pier-lse-export",
+    "entry": "pier-lse-export.dll",
+    "type": "pier",
+    "platform": "server",
+    "version": "26.60.1",
+    "author": "Redstone-Circuit-Communication",
+    "description": "Pier events, message bus and services for LegacyScriptEngine",
+    "dependencies": [
+        { "name": "Pier", "version": "26.60.2" },
+        { "name": "LegacyRemoteCall", "version": "0.23.0" }
+    ],
+    "extraInfo": {
+        "bds": "1.26.60",
+        "levilamina": "26.60.12",
+        "pier_abi": "v3 / 0x6EDEE61B",
+        "repository": "https://github.com/Redstone-Circuit-Communication/pier-lse-export"
+    }
+}

@@ -1,0 +1,9 @@
+/.xmake/
+/build/
+/bin/
+/compile_commands.json
+/examples/rust/target/
+/site/
+/dist/
+/node_modules/
+__pycache__/

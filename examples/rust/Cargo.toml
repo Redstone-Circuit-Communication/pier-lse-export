@@ -1,0 +1,11 @@
+[package]
+name = "pier-lse-demo-rs"
+version = "26.60.1"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+pier-rs = { path = "../../../pier/bindings/rust/pier-rs" }

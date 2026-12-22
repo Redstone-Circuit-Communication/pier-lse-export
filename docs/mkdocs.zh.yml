@@ -1,0 +1,17 @@
+INHERIT: mkdocs.yml
+site_description: 让 LegacyScriptEngine 脚本订阅 Pier 事件，与 Pier 模组双向通信。
+site_url: !ENV [DOCS_SITE_ZH, 'https://redstone-circuit-communication.github.io/pier-lse-export/zh/']
+edit_uri: edit/main/docs/zh/
+docs_dir: zh
+site_dir: ../site/zh
+theme:
+  language: zh
+plugins:
+  - search: {lang: zh}
+nav:
+  - 概览: index.md
+  - 安装与验证: install.md
+  - LSE 开发者: lse.md
+  - Pier 开发者: pier.md
+  - API 参考: api.md
+  - 事件目录: events.md

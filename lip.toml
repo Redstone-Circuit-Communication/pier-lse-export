@@ -1,0 +1,23 @@
+format = 4
+id = "github.com/Redstone-Circuit-Communication/pier-lse-export"
+version = "26.60.1"
+
+[info]
+name = "pier-lse-export"
+description = "Bridge Pier events, topics and services to LegacyScriptEngine on Bedrock Dedicated Server."
+tags = ["levilamina", "library", "pier", "lse"]
+
+# LSE backends are selected by the server operator, not installed by the bridge.
+[[variants.""]]
+side = "server"
+platform = "win-x64"
+
+[variants."".deps]
+"github.com/LiteLDev/LeviLamina" = "26.60.12"
+"github.com/Redstone-Circuit-Communication/Pier" = "26.60.2"
+"github.com/LiteLDev/LegacyRemoteCall" = "0.23.0"
+
+[[variants."".assets]]
+type = "zip"
+urls = ["https://{{id}}/releases/download/v{{version}}/pier-lse-export-server-windows-x64.zip"]
+place = [{ src = "pier-lse-export/", dest = "mods/pier-lse-export/" }]
