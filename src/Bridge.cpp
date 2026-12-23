@@ -2,6 +2,7 @@
 #include "Events.h"
 #include <sdk/abi.h>
 #include <array>
+#include <chrono>
 #include <cmath>
 #include <map>
 #include <set>
@@ -11,6 +12,11 @@
 namespace bridge {
 namespace {
 using namespace std::literals;
+#ifdef PIER_BUILD_CLIENT
+constexpr uint32_t sideFlag = PIER_FLAG_CLIENT;
+#else
+constexpr uint32_t sideFlag = 0;
+#endif
 constexpr auto gateway = "pier.lse.call"sv;
 const std::array<std::string, 11> exports{"events",  "listen",          "unsubscribe",     "subscribe",
                                           "publish", "publishVetoable", "subscriberCount", "services",
@@ -18,7 +24,13 @@ const std::array<std::string, 11> exports{"events",  "listen",          "unsubsc
 PierApi const* api;
 PierModHandle self;
 size_t exported = 0;
-uint64_t gatewayId = 0, cleanupTask = 0;
+uint64_t gatewayId = 0;
+#ifdef PIER_BUILD_CLIENT
+PierListenerHandle worldStop{};
+std::chrono::steady_clock::time_point nextPrune{};
+#else
+uint64_t cleanupTask = 0;
+#endif
 unsigned active = 0;
 
 enum class Kind { Event, Bus, Service };
@@ -126,16 +138,32 @@ bool drop(uint32_t id) {
     bindings.erase(it);
     return ok;
 }
+void prune() {
+    for (auto it = bindings.begin(); it != bindings.end();) {
+        auto entry = it++;
+        if (!remote::exists(entry->second.target))
+            drop(entry->first);
+    }
+}
+#ifdef PIER_BUILD_CLIENT
+// Pier schedules client tasks on the render side, but LSE belongs to the local server.
+// Clear the old world's tickets before another world can reuse the same export names.
+void endWorld(void*, PierStr, PierStr, void*, PierStrSink) noexcept {
+    try {
+        Scope scope;
+        while (!bindings.empty())
+            drop(bindings.begin()->first);
+    } catch (...) {
+        log("failed to clear LSE world bindings");
+    }
+}
+#else
 void scheduleCleanup();
 void cleanup(void*) noexcept {
     cleanupTask = 0;
     try {
         Scope scope;
-        for (auto it = bindings.begin(); it != bindings.end();) {
-            auto entry = it++;
-            if (!remote::exists(entry->second.target))
-                drop(entry->first);
-        }
+        prune();
     } catch (...) {
         log("failed to prune LSE callbacks");
     }
@@ -148,6 +176,7 @@ void scheduleCleanup() {
             log("could not schedule LSE callback cleanup");
     }
 }
+#endif
 Target resolve(void* user) {
     auto id = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(user));
     auto it = bindings.find(id);
@@ -232,6 +261,13 @@ uint32_t bind(Kind kind, std::string const& key, Target target, int priority) {
             return id;
         }
     }
+#ifdef PIER_BUILD_CLIENT
+    if (!worldStop) {
+        worldStop = api->subscribe_event(self, str("ll::event::ServerStoppingEvent"), 4, endWorld, nullptr);
+        if (!worldStop)
+            throw std::runtime_error("cannot track local world shutdown");
+    }
+#endif
     if (!nextId)
         throw std::runtime_error("binding IDs exhausted");
     auto id = nextId++;
@@ -252,7 +288,9 @@ uint32_t bind(Kind kind, std::string const& key, Target target, int priority) {
         bindings.erase(id);
         throw std::runtime_error("Pier rejected registration: " + key);
     }
+#ifndef PIER_BUILD_CLIENT
     scheduleCleanup();
+#endif
     return id;
 }
 Json run(std::string const& op, Json const& a) {
@@ -312,6 +350,13 @@ Json run(std::string const& op, Json const& a) {
 Json dispatch(std::string const& op, Json const& args) {
     try {
         Scope scope;
+#ifdef PIER_BUILD_CLIENT
+        auto now = std::chrono::steady_clock::now();
+        if (active == 1 && now >= nextPrune) {
+            nextPrune = now + std::chrono::seconds(5);
+            prune();
+        }
+#endif
         if (op == "call" || op == "callBound") {
             if (args.size() != 2)
                 throw std::invalid_argument("expected service and request");
@@ -348,9 +393,15 @@ bool disable(void*) noexcept {
             remote::remove(exports[exported - 1]);
             --exported;
         }
+#ifdef PIER_BUILD_CLIENT
+        if (worldStop)
+            api->unsubscribe_event(self, worldStop);
+        worldStop = nullptr;
+#else
         if (cleanupTask)
             api->schedule_cancel(self, cleanupTask);
         cleanupTask = 0;
+#endif
         while (!bindings.empty())
             drop(bindings.begin()->first);
         if (gatewayId)
@@ -391,10 +442,10 @@ bool enable(void*) noexcept {
 PIER_MAIN_EXPORT bool pier_main_v3(PierApi const* host, PierModHandle mod, PierModVTable* out) {
     if (!host || !mod || !out)
         return false;
-    *out = {sizeof(PierModVTable), PIER_ABI_VERSION, 0, PIER_ABI_LAYOUT, nullptr, bridge::enable,
+    *out = {sizeof(PierModVTable), PIER_ABI_VERSION, bridge::sideFlag, PIER_ABI_LAYOUT, nullptr, bridge::enable,
             bridge::disable,       bridge::disable};
     if (host->struct_size < sizeof(PierApi) || host->abi_version != PIER_ABI_VERSION ||
-        host->layout != PIER_ABI_LAYOUT || (host->host_flags & PIER_FLAG_CLIENT))
+        host->layout != PIER_ABI_LAYOUT || (host->host_flags & PIER_FLAG_CLIENT) != bridge::sideFlag)
         return false;
     if (!host->log || !host->list_events_checked || !host->subscribe_event || !host->unsubscribe_event ||
         !host->bus_subscribe || !host->bus_unsubscribe || !host->bus_publish || !host->bus_publish_vetoable ||

@@ -46,6 +46,10 @@ jobs:
           python tests/quickjs_demo.py
 
   windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [server, client]
     runs-on: windows-2022
     timeout-minutes: 90
     defaults:
@@ -72,23 +76,24 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: ~/AppData/Local/.xmake/packages
-          key: pier-lse-win2022-llvm21-${{ hashFiles('bridge/xmake.lua') }}
-      - name: Prepare the pinned LegacyRemoteCall server SDK
-        run: ./scripts/prepare-lrc.ps1
-      - name: Build the server DLL and run ABI tests
+          key: pier-lse-win2022-llvm21-${{ matrix.side }}-${{ hashFiles('bridge/xmake.lua') }}
+      - name: Prepare the pinned LegacyRemoteCall ${{ matrix.side }} SDK
+        run: ./scripts/prepare-lrc.ps1 -Side ${{ matrix.side }}
+      - name: Build the ${{ matrix.side }} DLL and run ABI tests
         run: |
           clang-cl --version
           xmake repo -u
           if ($LASTEXITCODE) { throw 'xmake repo update failed' }
-          .\build.bat test
+          .\build.bat test ${{ matrix.side }}
       - name: Build the Rust demo
+        if: matrix.side == 'server'
         run: cargo build --locked --release --manifest-path examples/rust/Cargo.toml --target-dir build/rust
       - name: Package the mod, examples and declarations
         env:
           RELEASE_TAG: ${{ inputs.tag }}
-        run: ./scripts/package.ps1 -Tag $env:RELEASE_TAG
+        run: ./scripts/package.ps1 -Side ${{ matrix.side }} -Tag "$env:RELEASE_TAG"
       - uses: actions/upload-artifact@v7
         with:
-          name: pier-lse-export-windows-x64
+          name: pier-lse-export-${{ matrix.side }}-windows-x64
           path: bridge/dist/
           if-no-files-found: error

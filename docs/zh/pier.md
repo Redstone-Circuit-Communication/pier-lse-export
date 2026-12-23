@@ -52,8 +52,10 @@ fn script_sum() -> Result<Option<String>, CallError> {
 
 C++、Go、Zig 都调用同一套 Pier ABI。传给 `service_call` 的名称是 `pier.lse.call`，请求使用上例 JSON；从 `PierStrSink` 拷贝响应后检查返回码。不要跨回调保存 `PierStr` 指针。发送通知使用 `bus_publish` 或 `bus_publish_vetoable`。
 
-Pier 的总线和服务同步运行在调用线程。工作线程或总线回调中，请通过 `Host::get().schedule(...)`（C ABI：`schedule_for`）切回服务端线程，再调用脚本。不要在服务端线程阻塞等待自己的调度任务。[完整 Rust 示例](https://github.com/Redstone-Circuit-Communication/pier-lse-export/blob/main/examples/rust/src/lib.rs) 演示了这一流程。
+Pier 的总线和服务同步运行在调用线程。在 BDS 的工作线程或总线回调中，请通过 `Host::get().schedule(...)`（C ABI：`schedule_for`）切回服务端线程，再调用脚本。不要在服务端线程阻塞等待自己的调度任务。[完整 Rust 示例](https://github.com/Redstone-Circuit-Communication/pier-lse-export/blob/main/examples/rust/src/lib.rs) 演示了这一流程。
 
 ## Pier 参考资料
 
 [Pier](https://redstone-circuit-communication.github.io/Pier/zh/) · [Manifest](https://redstone-circuit-communication.github.io/Pier/zh/guide/manifest/) · [Rust bus & service](https://redstone-circuit-communication.github.io/Pier/zh/rust/cross-mod/) · [ABI v3](https://github.com/Redstone-Circuit-Communication/Pier/blob/v26.60.2/packages/pier-abi/include/sdk/abi.h)
+
+在客户端，`schedule_for` 调度到客户端线程，并非内置服务器线程。请在本地服务器回调中调用 LSE，不要从输入或渲染回调直接进入脚本。

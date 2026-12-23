@@ -1,17 +1,19 @@
 # Installation and verification
 
-## Requirements for 26.60.1
+## Requirements for 26.60.2
 
 Windows x64 server, BDS **1.26.60**, LeviLamina **26.60.12**, [Pier 26.60.2](https://github.com/Redstone-Circuit-Communication/Pier/releases/tag/v26.60.2) (ABI v3, layout `0x6EDEE61B`) and [LegacyRemoteCall 0.23.0](https://github.com/LiteLDev/LegacyRemoteCall/releases/tag/v0.23.0). Install a compatible [LegacyScriptEngine](https://github.com/LiteLDev/LegacyScriptEngine) backend with its dependencies. The demo uses QuickJS.
 
 [LeviLamina docs](https://levimc.org/) · [LSE docs (Chinese)](https://levimc.org/zh-Hans/LegacyScriptEngine/) · [Pier docs](https://redstone-circuit-communication.github.io/Pier/) · [Pier source](https://github.com/Redstone-Circuit-Communication/Pier)
+
+**Client:** Minecraft for Windows **1.26.60** uses **LeviLamina 26.60.7**, Pier 26.60.2 and LegacyRemoteCall 0.23.0. Select the client builds, including your LSE 0.23.4 backend. Scripts run on the integrated server thread of a locally hosted world, not on a remote multiplayer server. The examples target BDS only.
 
 ## Install with lip
 
 Run this in a BDS 1.26.60 server directory with LL 26.60.12 already set up. Use a lip version that supports format 4. If lip cannot access a private repository or returns 404, sign in to GitHub and install the assets manually instead.
 
 ```powershell
-lip install github.com/Redstone-Circuit-Communication/pier-lse-export@26.60.1
+lip install github.com/Redstone-Circuit-Communication/pier-lse-export@26.60.2
 ```
 
 The bridge declares LL, Pier and LegacyRemoteCall dependencies, but does not choose a script engine. For the examples install **LegacyScriptEngine 0.23.4 QuickJS** unless already present:
@@ -29,6 +31,7 @@ Download from [Releases](https://github.com/Redstone-Circuit-Communication/pier-
 | Asset | Use |
 | --- | --- |
 | `pier-lse-export-server-windows-x64.zip` | Stop the server and extract this mod into `mods/`. |
+| `pier-lse-export-client-windows-x64.zip` | Close Minecraft and extract into the client `mods/` folder. |
 | `pier-lse-examples-windows-x64.zip` | Optional pair of demo mods for a test server. |
 | `pier-lse-export.d.ts` | Editor declarations, not a server mod. |
 

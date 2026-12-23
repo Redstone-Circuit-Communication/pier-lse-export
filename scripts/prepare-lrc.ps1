@@ -1,5 +1,8 @@
-# Use the released server DLL instead of nesting a second xmake install of LL.
-param([string]$Destination = "$PSScriptRoot/../build/LegacyRemoteCall")
+# Use the released DLL instead of nesting a second xmake install of LL.
+param(
+    [ValidateSet('server','client')][string]$Side = 'server',
+    [string]$Destination = "$PSScriptRoot/../build/$Side/LegacyRemoteCall"
+)
 $ErrorActionPreference = 'Stop'
 $version = '0.23.0'
 $commit = 'bfd22deab4c1e727bae46dda371eeb391e590541'
@@ -15,7 +18,11 @@ function Get-VerifiedFile($url, $path, $hash) {
 }
 $temp = New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString()))
 try {
-    Get-VerifiedFile "https://github.com/LiteLDev/LegacyRemoteCall/releases/download/v$version/LegacyRemoteCall-server-windows-x64.zip" "$temp/lrc.zip" 'ac09fe84a3affd696f0ee8b8982a1e76ae19e07530539ba6143e7551f511d41d'
+    $hashes = @{
+        server = 'ac09fe84a3affd696f0ee8b8982a1e76ae19e07530539ba6143e7551f511d41d'
+        client = '419a6e89312e6d8172c52eb0a05dc1c0441f83c35969dbd150b7dddf83cf18e5'
+    }
+    Get-VerifiedFile "https://github.com/LiteLDev/LegacyRemoteCall/releases/download/v$version/LegacyRemoteCall-$Side-windows-x64.zip" "$temp/lrc.zip" $hashes[$Side]
     Get-VerifiedFile "https://raw.githubusercontent.com/LiteLDev/LegacyRemoteCall/$commit/src/RemoteCallAPI.h" "$temp/RemoteCallAPI.h" 'adf9b0ab1994de70ccf4bd67a28fe7bf6c37d0ee28fce37f111401006f7396f8'
     Expand-Archive -LiteralPath "$temp/lrc.zip" -DestinationPath $temp.FullName
     $exports = & "$tools/dumpbin.exe" /nologo /exports "$temp/LegacyRemoteCall/LegacyRemoteCall.dll"

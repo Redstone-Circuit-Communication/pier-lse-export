@@ -12,9 +12,9 @@
 
 [LSE 开发者：从第一个事件开始](docs/zh/lse.md) · [Pier 开发者：评估接入与权限](docs/zh/pier.md) · [API 参考](docs/zh/api.md) · [事件目录](docs/zh/events.md)
 
-一个服务端 Pier 模组，将 Pier 事件、消息总线和服务注册表接入 LegacyRemoteCall。LSE 用 `ll.imports("Pier", 方法名)` 调用；Rust、Go、Zig、C++ 等 Pier 模组继续使用原有的 `bus` / `service` API。不修改 Pier、LSE 或 `mc.listen`，也不把 DLL 指针或 fast lane 暴露给脚本。
+一个适用于 Windows 客户端和服务端的 Pier 模组，将 Pier 事件、消息总线和服务注册表接入 LegacyRemoteCall。LSE 用 `ll.imports("Pier", 方法名)` 调用；Rust、Go、Zig、C++ 等 Pier 模组继续使用原有的 `bus` / `service` API。不修改 Pier、LSE 或 `mc.listen`，也不把 DLL 指针或 fast lane 暴露给脚本。
 
-## 26.60.1 支持版本
+## 26.60.2 支持版本
 
 | 组件 | 服务端版本 |
 | --- | --- |
@@ -24,12 +24,14 @@
 | [LegacyRemoteCall](https://github.com/LiteLDev/LegacyRemoteCall/releases/tag/v0.23.0) | 0.23.0 |
 | [LegacyScriptEngine](https://github.com/LiteLDev/LegacyScriptEngine/releases/tag/v0.23.4) | 0.23.4，按需安装后端；示例使用 QuickJS |
 
+**客户端：** Minecraft for Windows **1.26.60** 使用 **LeviLamina 26.60.7**、Pier 26.60.2 和 LegacyRemoteCall 0.23.0，LSE 0.23.4 后端及前置均选客户端版本。脚本运行在本地世界的内置服务器线程上，不会连接到远端服务器的事件或服务。示例包仅用于 BDS。
+
 ## 使用 lip 安装
 
 在已配置 BDS 1.26.60 和 LL 26.60.12 的服务端根目录执行。要求 lip 支持 `lip.toml` 格式 4，并能读取仓库与 Release 附件。私有仓库若返回 404，请登录 GitHub 后按下方手动安装。
 
 ```powershell
-lip install github.com/Redstone-Circuit-Communication/pier-lse-export@26.60.1
+lip install github.com/Redstone-Circuit-Communication/pier-lse-export@26.60.2
 ```
 
 桥声明了 LL、Pier 与 LegacyRemoteCall 依赖，不强制安装脚本引擎。运行示例需要 **LegacyScriptEngine 0.23.4 QuickJS**，已有该后端的服务器跳过这一步：
@@ -43,7 +45,7 @@ QuickJS 所需的 LegacyMoney 0.23.0、iListenAttentively 0.18.0 由后端引入
 ## 手动安装
 
 1. 按上表安装前置和所需 LSE 后端及其依赖。Pier ABI 指纹不一致需使用对应 SDK 重新编译。
-2. 把 `bin/pier-lse-export/` 整个目录复制到 `mods/`，或将发布 zip 解压到 `mods/`。目录内只需 `manifest.json` 和 `pier-lse-export.dll`。不要将 `build/` 中的 SDK 或另一个 LegacyRemoteCall.dll 放进模组目录。
+2. 把 `bin/{side}/pier-lse-export/` 整个目录复制到 `mods/`，或将发布 zip 解压到 `mods/`。目录内只需 `manifest.json` 和 `pier-lse-export.dll`。不要将 `build/` 中的 SDK 或另一个 LegacyRemoteCall.dll 放进模组目录。
 3. LSE 脚本可在 manifest 中声明依赖 `pier-lse-export`。在 `onServerStarted` 绑定，先用 `ll.hasExported("Pier", "events")` 检查桥是否启用。仅安装桥不会主动订阅任何事件。
 
 ## 快速使用（QuickJS）
@@ -128,9 +130,9 @@ let result = levilamina::service::call(
 
 ### 线程、重载和信任边界
 
-- LSE 必须在服务端线程调用。Pier 总线和服务在调用线程执行；工作线程请先 `Host::get().schedule(...)`。非服务端线程不会执行脚本：服务报错，总线不否决，事件不写回。桥不等待其他线程，嵌套超过 16 层拒绝；Pier 自身另有深度限制。
+- LSE 必须在服务端线程调用。Pier 总线和服务在调用线程执行；仅 BDS 的工作线程可通过以下方式切回服务端线程： `Host::get().schedule(...)`。非服务端线程不会执行脚本：服务报错，总线不否决，事件不写回。桥不等待其他线程，嵌套超过 16 层拒绝；Pier 自身另有深度限制。
 - 桥共用一个 Pier 身份 `pier-lse-export`。脚本发出的消息不会由桥再投回脚本，也不能通过 `call` 调用桥自己的服务；脚本之间直接用 `ll.imports`。Pier 服务看到的调用者是桥，不是具体脚本。票据不是权限凭证，仅应在相互信任的模组之间使用，不要将玩家输入直接当作服务名、函数名或票据。
-- 同一个事件/主题/服务绑定同一个具名回调时返回原票据。换优先级请先撤销。每次触发重新查找导出，不跨调用缓存脚本引擎；有绑定时约每 5 秒清理已消失的导出。重载时主动撤销是最确定的方式。桥禁用或卸载会移除自己的导出、定时任务、订阅和服务，重新启用后需重新绑定。
+- 同一个事件/主题/服务绑定同一个具名回调时返回原票据。换优先级请先撤销。每次触发重新查找导出，不跨调用缓存脚本引擎；BDS 定期清理失效导出，客户端在脚本调用时检查并在本地世界停止时清理绑定。重载时主动撤销是最确定的方式。桥禁用或卸载会移除自己的导出、定时任务、订阅和服务，重新启用后需重新绑定。
 
 ## 构建与验证
 
@@ -138,10 +140,12 @@ let result = levilamina::service::call(
 
 ```powershell
 .\scripts\prepare-lrc.ps1
-.\build.bat test
+.\build.bat test server
+.\scripts\prepare-lrc.ps1 -Side client
+.\build.bat test client
 ```
 
-可用 `LLVM_BIN` 指定 LLVM 的 `bin`。脚本优先复用同级 Pier 的 LeviMC xmake 仓库缓存，亦可设置 `LEVIMC_REPO`。CI 和上述命令使用官方服务端 DLL 生成导入库，并校验压缩包和头文件的 SHA-256，避免嵌套构建 LL 时争用依赖锁。没有准备 SDK 时，xmake 会尝试从源码构建 [LegacyRemoteCall 0.23.0](https://github.com/LiteLDev/LegacyRemoteCall/tree/bfd22deab4c1e727bae46dda371eeb391e590541)；离线可通过 `LRC_SDK` 或 `build/LegacyRemoteCall/` 提供配套 `RemoteCallAPI.h` 和 `LegacyRemoteCall.lib`。`test` 运行模拟的 Pier/RemoteCall 测试，不启动服务器。只构建可省略 `test`。
+可用 `LLVM_BIN` 指定 LLVM 的 `bin`。脚本优先复用同级 Pier 的 LeviMC xmake 仓库缓存，亦可设置 `LEVIMC_REPO`。CI 和上述命令使用对应平台的官方 DLL 生成导入库，并校验压缩包和头文件的 SHA-256，避免嵌套构建 LL 时争用依赖锁。没有准备 SDK 时，xmake 会尝试从源码构建 [LegacyRemoteCall 0.23.0](https://github.com/LiteLDev/LegacyRemoteCall/tree/bfd22deab4c1e727bae46dda371eeb391e590541)；离线可通过 `LRC_SDK` 或 `build/{side}/LegacyRemoteCall/` 提供配套 `RemoteCallAPI.h` 和 `LegacyRemoteCall.lib`。`test` 运行模拟的 Pier/RemoteCall 测试，不启动服务器。只构建可省略 `test`。
 
 ### 联调示例（可选）
 
@@ -152,7 +156,7 @@ let result = levilamina::service::call(
 ## CI、Release 和 GitHub Pages
 
 - [Build](.github/workflows/build.yml)：推送、PR 和手动触发。分别检出本仓库、Pier v26.60.2 和 LSE HelpLib 的固定提交，不依赖开发机目录。运行 JS 语法检查、HelpLib 严格类型检查，并在 QuickJS-NG 模拟环境执行示例和中英文文档中的 JS 代码块；在 Windows Server 2022 上构建 DLL、执行模拟宿主测试、编译 Rust 示例并上传构建产物。
-- [Release](.github/workflows/release.yml)：在 GitHub **发布 Release**（不只是推送 tag）时复用 Build，全部通过后上传主包、示例包和 `.d.ts`。标签必须为 `v` 加 `lip.toml` 中的版本（如 `v26.60.1`）。发布前按 [开发契约](CONTRACT.md) 同步版本和更新日志；版本不匹配时拒绝发布附件。重新运行会替换同名附件，不改发布说明。
+- [Release](.github/workflows/release.yml)：在 GitHub **发布 Release**（不只是推送 tag）时复用 Build，全部通过后上传服务端和客户端主包、示例包和 `.d.ts`。标签必须为 `v` 加 `lip.toml` 中的版本（如 `v26.60.2`）。发布前按 [开发契约](CONTRACT.md) 同步版本和更新日志；版本不匹配时拒绝发布附件。重新运行会替换同名附件，不改发布说明。
 - [Docs](.github/workflows/docs.yml)：PR 严格构建中英文文档，检查事件、API 与类型声明的覆盖。推送到 `main`、发布 Release 或手动运行时部署。首次在仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。未启用 Pages 时，改为下载 Docs 工作流的 `documentation` 构建产物。自定义域名可设置 `DOCS_SITE_URL`，填写站点根地址。
 
 ### 本地验证脚本和打包
@@ -169,7 +173,8 @@ python tests/quickjs_demo.py
 .\build.bat test
 cargo build --locked --release --manifest-path examples/rust/Cargo.toml --target-dir build/rust
 python tests/release.py
-pwsh -File scripts/package.ps1 -Tag v26.60.1
+pwsh -File scripts/package.ps1 -Side server -Tag v26.60.2
+pwsh -File scripts/package.ps1 -Side client -Tag v26.60.2
 ```
 
 ### 预览文档

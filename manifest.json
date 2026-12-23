@@ -3,7 +3,7 @@
     "entry": "pier-lse-export.dll",
     "type": "pier",
     "platform": "server",
-    "version": "26.60.1",
+    "version": "26.60.2",
     "author": "Redstone-Circuit-Communication",
     "description": "Pier events, message bus and services for LegacyScriptEngine",
     "dependencies": [

@@ -20,7 +20,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: pier-lse-export-windows-x64
+          pattern: pier-lse-export-*-windows-x64
+          merge-multiple: true
           path: dist
       - name: Attach packages to this release
         env:
@@ -29,5 +30,6 @@ jobs:
         run: |
           gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
             dist/pier-lse-export-server-windows-x64.zip \
+            dist/pier-lse-export-client-windows-x64.zip \
             dist/pier-lse-examples-windows-x64.zip \
             dist/pier-lse-export.d.ts

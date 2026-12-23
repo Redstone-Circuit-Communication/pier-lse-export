@@ -5,7 +5,7 @@ hide: [navigation, toc]
 <div class="bridge" markdown>
 <div markdown>
 
-<span class="kicker">PIER LSE EXPORT　/　SERVER</span>
+<span class="kicker">PIER LSE EXPORT　/　SERVER + CLIENT</span>
 
 # 让 <span>LSE 脚本</span>用上 Pier 的事件和服务
 
@@ -38,7 +38,7 @@ mc.listen("onServerStarted", () => {
 
     ---
 
-    下载服务端包。用独立的 QuickJS 和 Rust 示例验证双向通信，不改变游戏规则。
+    按平台选择主包。用独立的 QuickJS 和 Rust 示例验证双向通信，不改变游戏规则。
 
     [检查版本与目录 →](install.md)
 

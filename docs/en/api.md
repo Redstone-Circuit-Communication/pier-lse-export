@@ -10,7 +10,7 @@ All **11 script methods** are imported as `ll.imports("Pier", "method")`. Every 
 | `listen(id, ns, fn, priority = 2)` | Numeric ticket. Use an exact ID, priority 0–4 (0 first). Callback: `(snbt, id)`. |
 | `unsubscribe(ticket)` | `boolean`. Also removes bus subscriptions or providers. Returns `false` for an expired ticket. |
 
-Export the callback with `ll.exports(callback, ns, fn)` first. The namespace must not be `Pier` or contain `::`. Rebinding the same target returns the same ticket. Unsubscribe before changing priority. The bridge resolves exports on every call, checks missing exports roughly every five seconds while bindings exist, and clears all bindings on disable.
+Export the callback with `ll.exports(callback, ns, fn)` first. The namespace must not be `Pier` or contain `::`. Rebinding the same target returns the same ticket. Unsubscribe before changing priority. The bridge resolves exports on every call, checks missing exports every five seconds on BDS or on the next script call after that interval on clients, and clears all bindings on disable.
 
 Return `true` to observe. Boolean `false` requests `{cancelled:1b}`. Return `{snbt:'{action:"keep"}'}` to select an action. The [event](events.md) decides what applies. SNBT is a string, not JSON. Preserve the original text for identifiers beyond JS numeric precision.
 

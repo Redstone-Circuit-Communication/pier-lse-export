@@ -52,8 +52,10 @@ The reply is the JSON text `5`; a returned string includes JSON quotes. For expl
 
 C++, Go and Zig share the Pier ABI. Pass `pier.lse.call` and the JSON request above to `service_call`. Copy the response from `PierStrSink` and check the return code. Never retain a borrowed `PierStr`. For broadcasts use `bus_publish` or `bus_publish_vetoable`.
 
-Pier bus and service callbacks run synchronously on the calling thread. From a worker or bus callback, use `Host::get().schedule(...)` (`schedule_for` in C) to enter scripts on the server thread. Do not block that thread waiting for its own task. See the [complete Rust example](https://github.com/Redstone-Circuit-Communication/pier-lse-export/blob/main/examples/rust/src/lib.rs).
+Pier bus and service callbacks run synchronously on the calling thread. On BDS, from a worker or bus callback, use `Host::get().schedule(...)` (`schedule_for` in C) to enter scripts on the server thread. Do not block that thread waiting for its own task. See the [complete Rust example](https://github.com/Redstone-Circuit-Communication/pier-lse-export/blob/main/examples/rust/src/lib.rs).
 
 ## Pier references
 
 [Pier](https://redstone-circuit-communication.github.io/Pier/) · [Manifest](https://redstone-circuit-communication.github.io/Pier/guide/manifest/) · [Rust bus & service](https://redstone-circuit-communication.github.io/Pier/rust/cross-mod/) · [ABI v3](https://github.com/Redstone-Circuit-Communication/Pier/blob/v26.60.2/packages/pier-abi/include/sdk/abi.h)
+
+On a client host, `schedule_for` runs on the client thread, not the integrated server thread. Call LSE only from a local server callback, never from input or rendering callbacks.

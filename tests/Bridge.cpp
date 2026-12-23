@@ -20,7 +20,7 @@ int checks;
 std::map<std::string, Handler> methods;
 bool server = true, script = true;
 Json lastArgs, response;
-PierEventCb eventCb;
+PierEventCb eventCb, stopCb;
 PierBusCb busCb;
 PierTaskCb task;
 void *eventUser, *busUser;
@@ -57,13 +57,21 @@ PierApi host() {
             sink(ctx, str(id));
         return true;
     };
-    h.subscribe_event = [](void*, PierStr, int32_t p, PierEventCb cb, void* user) -> void* {
+    h.subscribe_event = [](void*, PierStr id, int32_t p, PierEventCb cb, void* user) -> void* {
+        if (text(id) == "ll::event::ServerStoppingEvent" && !user) {
+            stopCb = cb;
+            return &stopCb;
+        }
         eventCb = cb;
         eventUser = user;
         priority = p;
         return user;
     };
-    h.unsubscribe_event = [](void*, void*) {
+    h.unsubscribe_event = [](void*, void* handle) {
+        if (handle == &stopCb) {
+            stopCb = nullptr;
+            return true;
+        }
         eventCb = nullptr;
         return true;
     };
@@ -158,9 +166,15 @@ int main() {
     CHECK(!pier_main_v3(&api, &api, &mod));
     CHECK(mod.layout == PIER_ABI_LAYOUT);
     api.layout--;
-    api.host_flags = PIER_FLAG_CLIENT;
+#ifdef PIER_BUILD_CLIENT
+    constexpr uint32_t side = PIER_FLAG_CLIENT;
+#else
+    constexpr uint32_t side = 0;
+#endif
+    CHECK(mod.mod_flags == side);
+    api.host_flags = side ^ PIER_FLAG_CLIENT;
     CHECK(!pier_main_v3(&api, &api, &mod));
-    api.host_flags = 0;
+    api.host_flags = side;
     CHECK(pier_main_v3(&api, &api, &mod));
     methods.emplace("subscribe", nullptr);
     CHECK(!mod.on_enable(nullptr));
@@ -217,12 +231,17 @@ int main() {
     CHECK(!busCb(busUser, str("news"), str("")));
     server = true;
     script = false;
+#ifdef PIER_BUILD_CLIENT
+    CHECK(!task && stopCb);
+    stopCb(nullptr, {}, {}, nullptr, nullptr);
+#else
     CHECK(task != nullptr);
     task(nullptr);
+#endif
     CHECK(!busCb && providers.size() == 1);
     script = true;
     CHECK(run("listen", listen)["ok"] == true);
-    CHECK(mod.on_disable(nullptr) && !eventCb && !task && methods.empty() && services.empty());
+    CHECK(mod.on_disable(nullptr) && !eventCb && !stopCb && !task && methods.empty() && services.empty());
     CHECK(mod.on_enable(nullptr) && mod.on_unload(nullptr) && methods.empty() && providers.empty());
     std::cout << checks << " checks passed\n";
 }

@@ -8,15 +8,25 @@ option("lrc_sdk")
     set_showmenu(true)
     set_description("Optional directory with RemoteCallAPI.h and LegacyRemoteCall.lib")
 option_end()
-add_requires("levilamina 26.60.12", {configs = {target_type = "server"}})
+option("target_type")
+    set_default("server")
+    set_values("server", "client")
+    set_showmenu(true)
+option_end()
+local side = get_config("target_type") or "server"
+local client = side == "client"
+local ll_version = client and "26.60.7" or "26.60.12"
+local manifest = client and "manifest.client.json" or "manifest.json"
+add_requires("levilamina " .. ll_version, {configs = {target_type = side}})
 if not get_config("lrc_sdk") then
-    add_requires("legacyremotecall 0.23.0", {configs = {target_type = "server"}})
+    add_requires("legacyremotecall 0.23.0", {configs = {target_type = side}})
 end
-add_requires("bedrockdata v26.60.6-server.19", "prelink 0.8.8", "zlib 1.3.2")
+add_requires(client and "bedrockdata v26.60.5-client.14" or "bedrockdata v26.60.6-server.19", "prelink 0.8.8", "zlib 1.3.2")
 add_requires("levibuildscript 0.6.1", "nlohmann_json v3.12.0")
 set_runtimes("MD")
 
 target("pier-lse-export")
+    if client then add_defines("PIER_BUILD_CLIENT") end
     set_kind("shared")
     set_toolchains("clang-cl")
     set_languages("c++20")
@@ -33,15 +43,17 @@ target("pier-lse-export")
     end
     add_includedirs("../pier/packages/pier-abi/include")
     add_files("src/*.cpp")
-    set_targetdir("build/release")
+    set_targetdir("build/" .. side .. "/release")
     after_build(function(target)
-        os.mkdir("bin/pier-lse-export")
-        os.cp(target:targetfile(), "bin/pier-lse-export/")
-        os.cp("manifest.json", "bin/pier-lse-export/")
+        local dir = "bin/" .. side .. "/pier-lse-export/"
+        os.mkdir(dir)
+        os.cp(target:targetfile(), dir)
+        os.cp(manifest, dir .. "manifest.json")
     end)
 
 target("bridge-tests")
     set_default(false)
+    if client then add_defines("PIER_BUILD_CLIENT") end
     set_kind("binary")
     set_toolchains("clang-cl")
     set_languages("c++20")

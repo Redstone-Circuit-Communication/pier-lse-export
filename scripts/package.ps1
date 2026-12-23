@@ -1,5 +1,5 @@
 # Build both archives from an explicit allowlist, never the whole bin/ or build/ tree.
-param([string]$Tag = '')
+param([string]$Tag = '', [ValidateSet('server','client')][string]$Side = 'server')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $version = (Get-Content -LiteralPath "$root/manifest.json" -Raw | ConvertFrom-Json).version
@@ -30,9 +30,14 @@ function New-ModZip([string]$File, [array]$Mods) {
     }
     Write-Host "$File ($version)"
 }
-New-ModZip 'pier-lse-export-server-windows-x64.zip' @(
-    @{Name='pier-lse-export'; Manifest='manifest.json'; Entry='bin/pier-lse-export/pier-lse-export.dll'}
+$mod = "bin/$Side/pier-lse-export"
+$built = Get-Content -Raw -LiteralPath "$root/$mod/manifest.json" | ConvertFrom-Json
+if ($built.platform -cne $Side) { throw "Expected a $Side build" }
+New-ModZip "pier-lse-export-$Side-windows-x64.zip" @(
+    @{Name='pier-lse-export'; Manifest="$mod/manifest.json"; Entry="$mod/pier-lse-export.dll"}
 )
+# The examples target BDS. Ship shared files from only one matrix job.
+if ($Side -eq 'client') { return }
 New-ModZip 'pier-lse-examples-windows-x64.zip' @(
     @{Name='PierLseDemo'; Manifest='examples/PierLseDemo/manifest.json'; Entry='examples/PierLseDemo/main.js'},
     @{Name='pier-lse-demo-rs'; Manifest='examples/rust/manifest.json'; Entry='build/rust/release/pier_lse_demo_rs.dll'}

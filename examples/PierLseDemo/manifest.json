@@ -4,6 +4,6 @@
   "entry": "main.js",
   "platform": "server",
   "author": "Redstone-Circuit-Communication",
-  "version": "26.60.1",
-  "dependencies": [{"name": "legacy-script-engine-quickjs"}, {"name": "pier-lse-export", "version": "26.60.1"}]
+  "version": "26.60.2",
+  "dependencies": [{"name": "legacy-script-engine-quickjs"}, {"name": "pier-lse-export", "version": "26.60.2"}]
 }

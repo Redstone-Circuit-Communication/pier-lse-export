@@ -4,13 +4,13 @@
 
 [![Build](https://github.com/Redstone-Circuit-Communication/pier-lse-export/actions/workflows/build.yml/badge.svg)](https://github.com/Redstone-Circuit-Communication/pier-lse-export/actions/workflows/build.yml) [![Docs](https://github.com/Redstone-Circuit-Communication/pier-lse-export/actions/workflows/docs.yml/badge.svg)](https://github.com/Redstone-Circuit-Communication/pier-lse-export/actions/workflows/docs.yml)
 
-`pier-lse-export` lets LegacyScriptEngine (LSE) scripts listen to Pier events, exchange messages with Pier mods and call their services. Pier mods can also call existing LSE exports. The bridge runs as a **server-side Pier mod** and uses LegacyRemoteCall. It does not patch Pier, LSE or `mc.listen`.
+`pier-lse-export` lets LegacyScriptEngine (LSE) scripts listen to Pier events, exchange messages with Pier mods and call their services. Pier mods can also call existing LSE exports. The bridge runs as a **Pier mod on Windows clients and servers** and uses LegacyRemoteCall. It does not patch Pier, LSE or `mc.listen`.
 
 [Installation](docs/en/install.md) · [LSE guide](docs/en/lse.md) · [Pier guide](docs/en/pier.md) · [API reference](docs/en/api.md) · [Event catalog](docs/en/events.md) · [Releases](https://github.com/Redstone-Circuit-Communication/pier-lse-export/releases)
 
 ## Compatibility
 
-| Component | Target for `pier-lse-export` 26.60.1 |
+| Component | Target for `pier-lse-export` 26.60.2 |
 | --- | --- |
 | Bedrock Dedicated Server | 1.26.60, Windows x64 only |
 | [LeviLamina](https://github.com/LiteLDev/LeviLamina/releases/tag/v26.60.12) | 26.60.12 |
@@ -20,12 +20,14 @@
 
 **Before installing:** scripts can discover existing Pier services and subscribe to topics. All scripts share the caller identity `pier-lse-export`. Only load trusted scripts and check permissions in the service provider. See [caller identity](docs/en/pier.md#identity).
 
+**Client:** Minecraft for Windows **1.26.60** uses **LeviLamina 26.60.7**, Pier 26.60.2 and LegacyRemoteCall 0.23.0. Select the client builds, including your LSE 0.23.4 backend. Scripts run on the integrated server thread of a locally hosted world, not on a remote multiplayer server. The examples target BDS only.
+
 ## Installation
 
 From the server root, use a version of `lip` that supports [manifest format 4](lip.toml). The bridge declares LeviLamina, Pier and LegacyRemoteCall as dependencies. It leaves the choice of script backend to the operator.
 
 ```powershell
-lip install github.com/Redstone-Circuit-Communication/pier-lse-export@26.60.1
+lip install github.com/Redstone-Circuit-Communication/pier-lse-export@26.60.2
 ```
 
 For the example script, install QuickJS if it is not already present:
@@ -34,7 +36,7 @@ For the example script, install QuickJS if it is not already present:
 lip install "github.com/LiteLDev/LegacyScriptEngine#quickjs@0.23.4"
 ```
 
-If `lip` cannot access the repository or its assets, sign in to GitHub and download the [server ZIP](https://github.com/Redstone-Circuit-Communication/pier-lse-export/releases/download/v26.60.1/pier-lse-export-server-windows-x64.zip). Install the dependencies above, stop the server and extract the ZIP into `mods/`. Check that `mods/pier-lse-export/` contains `manifest.json` and `pier-lse-export.dll`. Do not install a second copy of LegacyRemoteCall.
+If `lip` cannot access the repository or its assets, sign in to GitHub and download the [client ZIP](https://github.com/Redstone-Circuit-Communication/pier-lse-export/releases/download/v26.60.2/pier-lse-export-client-windows-x64.zip) or [server ZIP](https://github.com/Redstone-Circuit-Communication/pier-lse-export/releases/download/v26.60.2/pier-lse-export-server-windows-x64.zip). Install the dependencies above, close the game or stop the server and extract the ZIP into `mods/`. Check that `mods/pier-lse-export/` contains `manifest.json` and `pier-lse-export.dll`. Do not install a second copy of LegacyRemoteCall.
 
 ## Listen to an event from QuickJS
 
@@ -99,7 +101,9 @@ Check out Pier v26.60.2 next to this repository at `../pier`. Install Visual Stu
 
 ```powershell
 .\scripts\prepare-lrc.ps1
-.\build.bat test
+.\build.bat test server
+.\scripts\prepare-lrc.ps1 -Side client
+.\build.bat test client
 ```
 
 The preparation script verifies the official LegacyRemoteCall server archive and header against pinned SHA-256 digests, then creates the import library. For offline builds, point `LRC_SDK` at a directory containing `RemoteCallAPI.h` and `LegacyRemoteCall.lib`. Without an SDK, xmake builds LegacyRemoteCall from source. Set `LLVM_BIN` or `LEVIMC_REPO` to override the compiler directory or package repository.
@@ -115,12 +119,13 @@ python -m pip install quickjs-ng==0.18.0.2
 python tests/quickjs_demo.py
 cargo build --locked --release --manifest-path examples/rust/Cargo.toml --target-dir build/rust
 python tests/release.py
-pwsh -File scripts/package.ps1 -Tag v26.60.1
+pwsh -File scripts/package.ps1 -Side server -Tag v26.60.2
+pwsh -File scripts/package.ps1 -Side client -Tag v26.60.2
 ```
 
 ## Releases and documentation
 
-[Build](.github/workflows/build.yml) checks the script types, examples, server DLL and host ABI. Publishing a GitHub Release triggers [Release](.github/workflows/release.yml), which runs the build again and attaches the server ZIP, examples ZIP and declarations. The tag must match `v` plus the version in `lip.toml`. See the [development contract](CONTRACT.md) and [changelog](CHANGELOG.md).
+[Build](.github/workflows/build.yml) checks the script types, examples, both DLLs and host ABI. Publishing a GitHub Release triggers [Release](.github/workflows/release.yml), which runs the build again and attaches the server and client ZIPs, examples ZIP and declarations. The tag must match `v` plus the version in `lip.toml`. See the [development contract](CONTRACT.md) and [changelog](CHANGELOG.md).
 
 [Docs](.github/workflows/docs.yml) checks both languages and deploys to [GitHub Pages](https://redstone-circuit-communication.github.io/pier-lse-export/) when **Settings → Pages → Source** is set to **GitHub Actions**. Otherwise, download the `documentation` artifact. Set `DOCS_SITE_URL` to override the site root. For a local preview, build English first so the root build does not erase `site/zh/`, then open `http://127.0.0.1:8018/`.
 

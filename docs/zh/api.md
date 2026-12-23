@@ -10,7 +10,7 @@
 | `listen(id, ns, fn, priority = 2)` | 数字票据。`id` 必须精确匹配；`priority` 为整数 0–4，0 最先。回调 `(snbt, id)`。 |
 | `unsubscribe(ticket)` | `boolean`。同样可注销总线和服务，票据已失效时返回 `false`。 |
 
-回调先通过 `ll.exports(callback, ns, fn)` 导出。`ns` 不能是 `Pier`，不能含 `::`。相同目标重复绑定同名回调返回原票据，改优先级需先注销。每次触发重新查找导出，有绑定时约每 5 秒清理失效导出。禁用桥会清空全部绑定。
+回调先通过 `ll.exports(callback, ns, fn)` 导出。`ns` 不能是 `Pier`，不能含 `::`。相同目标重复绑定同名回调返回原票据，改优先级需先注销。每次触发重新查找导出，BDS 每约 5 秒清理失效导出，客户端在间隔 5 秒后的下一次脚本调用中检查。禁用桥会清空全部绑定。
 
 事件返回 `true` 表示不改动；仅布尔 `false` 请求写入 `{cancelled:1b}`。返回 `{snbt:'{action:"keep"}'}` 可提交动作。是否生效由[对应事件](events.md)决定。SNBT 是字符串而非 JSON；若标识符不能安全表示为 JS 数字，保留原始文本。
 

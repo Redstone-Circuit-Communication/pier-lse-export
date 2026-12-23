@@ -5,7 +5,7 @@ hide: [navigation, toc]
 <div class="bridge" markdown>
 <div markdown>
 
-<span class="kicker">PIER LSE EXPORT　/　SERVER</span>
+<span class="kicker">PIER LSE EXPORT　/　SERVER + CLIENT</span>
 
 # Use Pier events and services from <span>LSE scripts</span>
 
