@@ -4,7 +4,7 @@
 
 Windows x64 server, BDS **1.26.60**, LeviLamina **26.60.12**, [Pier 26.60.2](https://github.com/Redstone-Circuit-Communication/Pier/releases/tag/v26.60.2) (ABI v3, layout `0x6EDEE61B`) and [LegacyRemoteCall 0.23.0](https://github.com/LiteLDev/LegacyRemoteCall/releases/tag/v0.23.0). Install a compatible [LegacyScriptEngine](https://github.com/LiteLDev/LegacyScriptEngine) backend with its dependencies. The demo uses QuickJS.
 
-[LeviLamina docs](https://levimc.org/) · [LSE docs (中文)](https://levimc.org/zh-Hans/LegacyScriptEngine/) · [Pier docs](https://redstone-circuit-communication.github.io/Pier/) · [Pier source](https://github.com/Redstone-Circuit-Communication/Pier)
+[LeviLamina docs](https://levimc.org/) · [LSE docs (Chinese)](https://levimc.org/zh-Hans/LegacyScriptEngine/) · [Pier docs](https://redstone-circuit-communication.github.io/Pier/) · [Pier source](https://github.com/Redstone-Circuit-Communication/Pier)
 
 ## Install with lip
 

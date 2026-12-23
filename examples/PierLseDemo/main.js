@@ -20,7 +20,7 @@ const onMode = (snbt, id) => {
     }
     const data = tag.toObject();
     logger.info(`${id}: ${data.from} -> ${data.to}`);
-    return true; // 改为 false 可阻止这次切换。示例默认只记录。
+    return true; // Return false to block the game mode change.
 };
 /** @type {PierLse.BusHandler} */
 const onReply = (payload, topic) => {

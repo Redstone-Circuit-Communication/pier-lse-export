@@ -65,4 +65,4 @@ mc.listen("onServerStarted", () => {
 
 ## Upstream documentation
 
-[LeviLamina docs](https://levimc.org/) · [LSE docs (中文)](https://levimc.org/zh-Hans/LegacyScriptEngine/) · [Pier docs](https://redstone-circuit-communication.github.io/Pier/) · [Pier source](https://github.com/Redstone-Circuit-Communication/Pier)
+[LeviLamina docs](https://levimc.org/) · [LSE docs (Chinese)](https://levimc.org/zh-Hans/LegacyScriptEngine/) · [Pier docs](https://redstone-circuit-communication.github.io/Pier/) · [Pier source](https://github.com/Redstone-Circuit-Communication/Pier)

@@ -54,6 +54,9 @@ for package, value in [('levilamina', ll), ('legacyremotecall', deps['LegacyRemo
 require(f"$version = '{deps['LegacyRemoteCall']}'" in read('scripts/prepare-lrc.ps1'), 'LegacyRemoteCall SDK')
 notes = read('CHANGELOG.md').split('## [', 1)[1].split('## [', 1)[0]
 require(notes.startswith(version + ']'), 'latest changelog section')
-for value in [mod['extraInfo']['bds'], ll, *deps.values()]:
-    require(value in notes and all(value in read(f'docs/{lang}/install.md') for lang in ('zh', 'en')), value)
+guides = [read(p) for p in ('README.md', 'README.zh.md', 'docs/en/install.md', 'docs/zh/install.md')]
+for value in [version, mod['extraInfo']['bds'], ll, *deps.values()]:
+    require(value in notes and all(value in guide for guide in guides), value)
+for page in ('install', 'lse', 'pier', 'api'):
+    require(f'/blob/v{version}/docs/en/{page}.md' in notes, f'English release guide: {page}')
 print(f'{name} v{version}: manifests, lip, build, changelog and install guides agree')

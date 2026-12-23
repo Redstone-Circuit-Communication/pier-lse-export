@@ -63,7 +63,7 @@ print('QuickJS demo passed (mocked server APIs)')
 
 # Each guide builds on earlier snippets from the same page, not other pages.
 count = 0
-for page in [root / 'README.md', *sorted((root / 'docs').glob('*/*.md'))]:
+for page in [root / 'README.md', root / 'README.zh.md', *sorted((root / 'docs').glob('*/*.md'))]:
     blocks = re.findall(r'^```js(?: [^\n]*)?\n(.*?)^```$', page.read_text(encoding='utf-8'), re.M | re.S)
     if not blocks:
         continue

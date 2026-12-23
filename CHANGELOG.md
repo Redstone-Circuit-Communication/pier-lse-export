@@ -2,28 +2,32 @@
 
 ## [26.60.1] - 2026-12-23
 
-首个 **Windows x64 服务端**版本。桥的版本号独立于 Pier；本版需要 **Pier 26.60.2**，不是 26.60.1。不支持客户端。
+First release for **Bedrock Dedicated Server 1.26.60 on Windows x64**. The bridge and Pier have separate version numbers: `pier-lse-export` 26.60.1 requires **Pier 26.60.2**. Client builds are not supported.
 
-### 适配版本 / Compatibility
+### Compatibility
 
-| 组件 | 版本 | 说明 |
+| Component | Version | Requirement |
 | --- | --- | --- |
-| Bedrock Dedicated Server | **1.26.60** | 服务端 |
-| [LeviLamina](https://github.com/LiteLDev/LeviLamina/releases/tag/v26.60.12) | **26.60.12** | 构建与安装目标 |
-| [Pier](https://github.com/Redstone-Circuit-Communication/Pier/releases/tag/v26.60.2) | **26.60.2** | ABI v3，layout `0x6EDEE61B` |
-| [LegacyRemoteCall](https://github.com/LiteLDev/LegacyRemoteCall/releases/tag/v0.23.0) | **0.23.0** | 必需，提供跨模组调用 |
-| [LegacyScriptEngine](https://github.com/LiteLDev/LegacyScriptEngine/releases/tag/v0.23.4) | **0.23.4** | 脚本端另装对应后端及其依赖；示例使用 QuickJS |
+| Bedrock Dedicated Server | **1.26.60** | Windows x64 |
+| [LeviLamina](https://github.com/LiteLDev/LeviLamina/releases/tag/v26.60.12) | **26.60.12** | Required |
+| [Pier](https://github.com/Redstone-Circuit-Communication/Pier/releases/tag/v26.60.2) | **26.60.2** | Required, ABI v3, layout `0x6EDEE61B` |
+| [LegacyRemoteCall](https://github.com/LiteLDev/LegacyRemoteCall/releases/tag/v0.23.0) | **0.23.0** | Required for cross-mod calls |
+| [LegacyScriptEngine](https://github.com/LiteLDev/LegacyScriptEngine/releases/tag/v0.23.4) | **0.23.4** | Install the appropriate backend and its dependencies for scripts. The demo uses QuickJS. |
 
-### 新增 / Added
+### Added
 
-- LSE 通过 `ll.imports("Pier", ...)` 使用 11 个方法。补充清单含 59 个事件 ID（含别名），实际可用事件以 `events()` 为准。
-- 支持 SNBT 事件回调、可否决广播、服务发现和双向调用。Pier 模组可以通过 `pier.lse.call` 调用已有 `ll.exports`。
-- 提供中英文开发指南、HelpLib 扩展声明和 QuickJS / Rust 联调示例。
+- LSE scripts can import 11 methods through `ll.imports("Pier", ...)`. The supplemental catalog lists 59 event IDs including aliases. Use `events()` to see which IDs the host reports.
+- Scripts can handle SNBT events, veto broadcasts and call or provide Pier services. Pier mods can call existing `ll.exports` through `pier.lse.call`.
+- English and Simplified Chinese developer guides, TypeScript declarations for LSE HelpLib, and a paired QuickJS and Rust demo.
 
-### 安装 / Installation
+### Installation
 
-关服后将 `pier-lse-export-server-windows-x64.zip` 解压到 `mods/`。`pier-lse-examples-windows-x64.zip` 仅用于测试服，`pier-lse-export.d.ts` 仅供编辑器使用。不要重复安装 LegacyRemoteCall。
+Install the required dependencies, stop the server and extract `pier-lse-export-server-windows-x64.zip` into `mods/`. Do not install a second copy of LegacyRemoteCall. Use `pier-lse-examples-windows-x64.zip` only on a test server. `pier-lse-export.d.ts` is for editors, not the server.
 
-**信任边界**：安装后脚本可以发现已有的 Pier 服务，调用方统一显示为 `pier-lse-export`。请在服务端校验调用权限，只加载可信脚本。
+**Access control:** scripts can discover existing Pier services. All scripts share the caller identity `pier-lse-export`. Check permissions in each provider and load only trusted scripts.
 
-[安装说明](https://github.com/Redstone-Circuit-Communication/pier-lse-export/blob/v26.60.1/docs/zh/install.md) · [LSE 接入](https://github.com/Redstone-Circuit-Communication/pier-lse-export/blob/v26.60.1/docs/zh/lse.md) · [Pier 接入](https://github.com/Redstone-Circuit-Communication/pier-lse-export/blob/v26.60.1/docs/zh/pier.md) · [API](https://github.com/Redstone-Circuit-Communication/pier-lse-export/blob/v26.60.1/docs/zh/api.md) · [LL 官方文档](https://levimc.org/) · [LSE 官方文档](https://levimc.org/zh-Hans/LegacyScriptEngine/) · [Pier 文档](https://redstone-circuit-communication.github.io/Pier/zh/)
+**Reissue:** this release replaces the earlier `v26.60.1` tag. The project documentation, release notes and example comments now use English by default. The runtime API and dependency versions are unchanged. If you cached the earlier tag or archives, refresh them before verifying checksums.
+
+[Installation](https://github.com/Redstone-Circuit-Communication/pier-lse-export/blob/v26.60.1/docs/en/install.md) · [LSE guide](https://github.com/Redstone-Circuit-Communication/pier-lse-export/blob/v26.60.1/docs/en/lse.md) · [Pier guide](https://github.com/Redstone-Circuit-Communication/pier-lse-export/blob/v26.60.1/docs/en/pier.md) · [API reference](https://github.com/Redstone-Circuit-Communication/pier-lse-export/blob/v26.60.1/docs/en/api.md) · [Chinese guide](https://github.com/Redstone-Circuit-Communication/pier-lse-export/blob/v26.60.1/docs/zh/install.md)
+
+[LeviLamina documentation](https://levimc.org/) · [LSE documentation (Chinese)](https://levimc.org/zh-Hans/LegacyScriptEngine/) · [Pier documentation](https://redstone-circuit-communication.github.io/Pier/)
